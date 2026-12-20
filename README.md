@@ -1,5 +1,7 @@
-# 这是DMY to CPH 的Github官方仓库
+# 这是Codes to CPH 的Github官方仓库
 为基于hydroOJ搭建的[DMY newoj]](https://newoj.daimayuan.top)和[周赛平台](bs.daimayuan.top)提供与competitive companion同样的导入题目服务。
+
+目前已更新，包含了DMY newoj, 周赛平台、Atcoder、CodeForces、洛谷
 
 Just Go To Try
 
