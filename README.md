@@ -17,6 +17,6 @@ VSCode端口修改：
 2. 搜索CPH-NG
 3. 在Competitive Companion中的第五项“Companion: Listen Port”中，修改27121为27122
 
-当前版本：5.0.1
+当前版本：6.0.21
 
 请导入篡改猴(Tampermonkey)（注意：其他如“暴力猴”，“Greasymonkey”暂未尝试，如测试过可以使用，请使用Issues）
