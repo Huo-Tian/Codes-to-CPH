@@ -4,7 +4,7 @@
 // @author       HuoTian
 // @copyright    Copyright (c) 2026 HuoTian
 // @namespace    https://hydro-cph.local
-// @version      6.0.3
+// @version      6.0.4
 // @description  一键抓取 HydroOJ、Codeforces、AtCoder、洛谷题目并导入 VS Code / Sublime Text 的 CPH-NG
 // @match        *://*/p/*
 // @match        https://codeforces.com/problemset/problem/*
@@ -477,30 +477,78 @@
         log('发送流程结束。');
     }
 
+    const COLLAPSE_KEY = 'hydro-cph-collapse';
+
+    function isCollapsed() {
+        try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
+    }
+
+    function setCollapsed(value) {
+        try { localStorage.setItem(COLLAPSE_KEY, value ? '1' : '0'); } catch { /* ignore */ }
+    }
+
     function createUI() {
         if (document.querySelector('#hydro-cph-panel')) return;
         const panel = document.createElement('div');
         panel.id = 'hydro-cph-panel';
         panel.innerHTML = `
-            <div style="font-size:16px;font-weight:bold;margin-bottom:10px">${SITE.toUpperCase()} → CPH-NG</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px">
-                <button id="hydro-cph-vscode">导入 VS Code</button>
-                <button id="hydro-cph-sublime">导入 Sublime</button>
+            <div class="hydro-cph-body">
+                <div class="hydro-cph-header">
+                    <span class="hydro-cph-title">${SITE.toUpperCase()} → CPH-NG</span>
+                    <button id="hydro-cph-collapse" class="hydro-cph-handle" title="收起到侧边">收起 ›</button>
+                </div>
+                <div class="hydro-cph-grid">
+                    <button id="hydro-cph-vscode">导入 VS Code</button>
+                    <button id="hydro-cph-sublime">导入 Sublime</button>
+                </div>
+                <button id="hydro-cph-both" class="hydro-cph-primary">同时导入两个编辑器</button>
+                <pre id="hydro-cph-log"></pre>
+                <div class="hydro-cph-footer">Developed by HuoTian · 2026</div>
             </div>
-            <button id="hydro-cph-both" style="width:100%;margin-bottom:8px;background:#27834a">同时导入两个编辑器</button>
-            <pre id="hydro-cph-log"></pre>
-            <div style="margin-top:8px;text-align:right;font-size:10px;color:#9aa3ad">Developed by HuoTian · 2026</div>`;
-        panel.style.cssText = 'position:fixed;z-index:2147483647;right:18px;bottom:18px;width:300px;background:#20242b;color:white;border:1px solid #555;border-radius:10px;padding:14px;box-shadow:0 5px 20px #0008;font-family:Arial,sans-serif;';
+            <button id="hydro-cph-expand" class="hydro-cph-handle" title="展开面板">‹ CPH</button>`;
         const style = document.createElement('style');
         style.textContent = `
-            #hydro-cph-panel button{width:100%;padding:11px;border:0;border-radius:6px;background:#2685d8;color:white;cursor:pointer;font-weight:bold}
-            #hydro-cph-panel button:hover{background:#4099e7}
-            #hydro-cph-log{height:160px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#111;color:#8fe4a0;padding:8px;border-radius:5px;font-size:11px}`;
+            #hydro-cph-panel{position:fixed;z-index:2147483647;right:18px;bottom:18px;width:300px;padding:14px;box-sizing:border-box;
+                font-family:"Segoe UI","PingFang SC",Arial,sans-serif;color:#6b2d4a;
+                background:linear-gradient(135deg,rgba(255,214,228,.72),rgba(255,240,204,.68) 48%,rgba(206,242,226,.72));
+                backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+                border:1px solid rgba(255,255,255,.72);border-radius:22px;
+                box-shadow:0 10px 30px rgba(214,116,148,.24),0 2px 10px rgba(0,0,0,.08);
+                transition:right .22s ease,bottom .22s ease,width .22s ease,padding .22s ease,border-radius .22s ease}
+            #hydro-cph-panel.collapsed{right:0;bottom:110px;width:34px;padding:0;border-right:0;border-radius:16px 0 0 16px;
+                background:linear-gradient(160deg,rgba(255,190,210,.82),rgba(255,228,170,.8) 50%,rgba(180,235,210,.82))}
+            #hydro-cph-panel.collapsed .hydro-cph-body{display:none}
+            #hydro-cph-panel:not(.collapsed) #hydro-cph-expand{display:none}
+            .hydro-cph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+            .hydro-cph-title{font-size:15px;font-weight:700;color:#7a2f52;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+            .hydro-cph-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+            #hydro-cph-panel button{width:100%;padding:10px;border:0;border-radius:12px;cursor:pointer;font-weight:700;font-size:12px;
+                background:linear-gradient(135deg,#f783a8,#ec628d);color:#fff;box-shadow:0 3px 10px rgba(236,98,141,.28);
+                transition:transform .12s ease,filter .12s ease}
+            #hydro-cph-panel button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+            #hydro-cph-vscode{background:linear-gradient(135deg,#ff9a62,#f27045);box-shadow:0 3px 10px rgba(242,112,69,.28)}
+            #hydro-cph-sublime{background:linear-gradient(135deg,#62caa0,#35ae84);box-shadow:0 3px 10px rgba(53,174,132,.28)}
+            #hydro-cph-both{background:linear-gradient(135deg,#f783a8,#f59a68);box-shadow:0 3px 10px rgba(247,131,168,.28)}
+            #hydro-cph-log{height:150px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:9px;
+                background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);border-radius:13px;color:#2c6a4f;font-size:11px}
+            .hydro-cph-footer{margin-top:7px;text-align:right;font-size:10px;color:rgba(122,47,82,.65)}
+            #hydro-cph-panel .hydro-cph-handle{width:auto;padding:5px 11px;border-radius:999px;font-size:11px;
+                background:rgba(255,255,255,.58);color:#7a2f52;box-shadow:none}
+            #hydro-cph-panel #hydro-cph-expand{width:34px;height:108px;padding:14px 0;border-radius:16px 0 0 16px;
+                writing-mode:vertical-rl;letter-spacing:3px;background:transparent;box-shadow:none;color:#7a2f52}
+            #hydro-cph-panel #hydro-cph-expand:hover{background:rgba(255,255,255,.28)}`;
         document.head.appendChild(style);
         document.body.appendChild(panel);
+        const toggle = collapsed => {
+            panel.classList.toggle('collapsed', collapsed);
+            setCollapsed(collapsed);
+        };
+        panel.querySelector('#hydro-cph-collapse').addEventListener('click', () => toggle(true));
+        panel.querySelector('#hydro-cph-expand').addEventListener('click', () => toggle(false));
         panel.querySelector('#hydro-cph-vscode').addEventListener('click', () => importCurrent('vscode'));
         panel.querySelector('#hydro-cph-sublime').addEventListener('click', () => importCurrent('sublime'));
         panel.querySelector('#hydro-cph-both').addEventListener('click', () => importCurrent('both'));
+        toggle(isCollapsed());
     }
 
     const validPage = SITE === 'codeforces'
