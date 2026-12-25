@@ -4,7 +4,7 @@
 // @author       HuoTian
 // @copyright    Copyright (c) 2026 HuoTian
 // @namespace    https://hydro-cph.local
-// @version      6.0.2
+// @version      6.0.3
 // @description  一键抓取 HydroOJ、Codeforces、AtCoder、洛谷题目并导入 VS Code / Sublime Text 的 CPH-NG
 // @match        *://*/p/*
 // @match        https://codeforces.com/problemset/problem/*
@@ -54,8 +54,37 @@
             .trim();
     }
 
+    function nodeText(node) {
+        if (node.nodeType === 3) return node.nodeValue || '';
+        if (node.nodeType !== 1) return '';
+        const tag = node.nodeName.toLowerCase();
+        if (tag === 'br') return '\n';
+        if (tag === 'script' || tag === 'style') return '';
+        let text = '';
+        for (const child of node.childNodes) text += nodeText(child);
+        // Detached nodes (DOMParser documents) have no innerText, so restore
+        // line breaks from <br> and block-level elements explicitly.
+        if (/^(div|p|li|tr|h[1-6]|section|article|header|footer|blockquote|pre|table)$/.test(tag)) {
+            text += '\n';
+        }
+        return text;
+    }
+
     function textOf(element) {
-        return element ? cleanText(element.innerText || element.textContent || '') : '';
+        if (!element) return '';
+        if (typeof element.innerText === 'string' && element.innerText.trim()) {
+            return cleanText(element.innerText);
+        }
+        return cleanText(nodeText(element));
+    }
+
+    function preText(pre) {
+        if (!pre) return '';
+        // Modern Codeforces keeps the exact sample text in data-content while
+        // rendering each line as a <div class="test-example-line">.
+        const raw = pre.getAttribute?.('data-content');
+        if (raw !== null && raw !== undefined && cleanText(raw)) return cleanText(raw);
+        return textOf(pre);
     }
 
     function unique(elements) {
@@ -130,28 +159,45 @@
     function pairPres(pres) {
         const result = [];
         for (let i = 0; i + 1 < pres.length; i += 2) {
-            const input = textOf(pres[i]);
-            const output = textOf(pres[i + 1]);
+            const input = preText(pres[i]);
+            const output = preText(pres[i + 1]);
             if (input || output) result.push({ input, output });
         }
         return result;
     }
 
+    function isInputPre(pre) {
+        const cls = [pre.className, pre.id, pre.parentElement?.className, pre.parentElement?.id]
+            .filter(Boolean).join(' ');
+        return /\b(input|stdin|sample-input|input-content)\b/i.test(cls)
+            || /sample-input/i.test(cls);
+    }
+
+    function isOutputPre(pre) {
+        const cls = [pre.className, pre.id, pre.parentElement?.className, pre.parentElement?.id]
+            .filter(Boolean).join(' ');
+        return /\b(output|stdout|sample-output|output-content|answer)\b/i.test(cls)
+            || /sample-output/i.test(cls);
+    }
+
     function extractCodeforces(root) {
         const statement = root.querySelector('.problem-statement') || root;
-        const containers = [...statement.querySelectorAll('.sample-tests')];
-        for (const container of containers) {
-            const inputs = [...container.querySelectorAll('.input pre, .input .title + pre, .input')]
-                .map(el => el.matches('pre') ? el : el.querySelector('pre'))
-                .filter(Boolean);
-            const outputs = [...container.querySelectorAll('.output pre, .output .title + pre, .output')]
-                .map(el => el.matches('pre') ? el : el.querySelector('pre'))
-                .filter(Boolean);
-            if (inputs.length && outputs.length) {
-                return Array.from({ length: Math.min(inputs.length, outputs.length) }, (_, i) => ({
-                    input: textOf(inputs[i]), output: textOf(outputs[i])
-                }));
-            }
+        // Each .sample-test block is exactly one sample; take its <pre> once
+        // (overlapping selectors such as ".input pre, .input" would double it).
+        const blocks = [...statement.querySelectorAll('.sample-test')];
+        const samples = [];
+        for (const block of blocks) {
+            const input = block.querySelector('.input pre, pre.input');
+            const output = block.querySelector('.output pre, pre.output');
+            if (input || output) samples.push({ input: preText(input), output: preText(output) });
+        }
+        if (samples.length) return samples;
+        const inputs = unique([...statement.querySelectorAll('.sample-tests .input pre, .sample-tests pre.input')]);
+        const outputs = unique([...statement.querySelectorAll('.sample-tests .output pre, .sample-tests pre.output')]);
+        if (inputs.length && outputs.length) {
+            return Array.from({ length: Math.min(inputs.length, outputs.length) }, (_, i) => ({
+                input: preText(inputs[i]), output: preText(outputs[i])
+            }));
         }
         return [];
     }
@@ -193,10 +239,10 @@
                 if (!pre) continue;
                 if (inputMatch) {
                     const id = Number(inputMatch[1]) || nextInput++;
-                    inputs.set(id, textOf(pre));
+                    inputs.set(id, preText(pre));
                 } else {
                     const id = Number(outputMatch[1]) || nextOutput++;
-                    outputs.set(id, textOf(pre));
+                    outputs.set(id, preText(pre));
                 }
             }
 
@@ -209,7 +255,7 @@
             // This robust fallback deliberately excludes ordinary <pre> blocks
             // used by the statement, constraints, and explanations.
             const markedPres = [...scope.querySelectorAll('pre[id^="pre-sample"], pre[id*="sample-"]')]
-                .filter(pre => textOf(pre));
+                .filter(pre => preText(pre));
             if (markedPres.length >= 2) return pairPres(markedPres);
         }
         return [];
@@ -218,19 +264,23 @@
     function extractLabeledSamples(root) {
         const samples = [];
         const headings = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6,strong,b,p,div,span')];
+        const usedPres = new Set();
         let pendingInput = null;
         for (const heading of headings) {
             const label = textOf(heading).replace(/[\s:：#0-9]/g, '').toLowerCase();
-            const isInput = /^(样例输入|输入样例|sampleinput|input)$/.test(label);
-            const isOutput = /^(样例输出|输出样例|sampleoutput|output)$/.test(label);
+            const isInput = /^(样例输入|输入样例|输入数据|sampleinput|input)$/.test(label);
+            const isOutput = /^(样例输出|输出样例|输出数据|sampleoutput|output)$/.test(label);
             if (!isInput && !isOutput) continue;
             let block = heading.nextElementSibling;
             let pre = block?.matches('pre') ? block : block?.querySelector('pre');
             if (!pre && heading.parentElement) pre = heading.parentElement.querySelector('pre');
-            if (!pre) continue;
-            if (isInput) pendingInput = textOf(pre);
-            else if (pendingInput !== null) {
-                samples.push({ input: pendingInput, output: textOf(pre) });
+            if (!pre || usedPres.has(pre)) continue;
+            if (isInput) {
+                pendingInput = preText(pre);
+                usedPres.add(pre);
+            } else if (pendingInput !== null) {
+                samples.push({ input: pendingInput, output: preText(pre) });
+                usedPres.add(pre);
                 pendingInput = null;
             }
         }
@@ -238,28 +288,53 @@
     }
 
     function extractGeneric(root) {
-        const selectors = [
-            '.sample-test', '.sample-tests', '.sample', '.sampleTest',
-            '.problem-samples', '[class*="sample"]'
-        ];
-        const containers = unique(selectors.flatMap(selector => [...root.querySelectorAll(selector)]));
-        for (const container of containers) {
-            const pres = [...container.querySelectorAll('pre')].filter(pre => textOf(pre));
-            if (pres.length >= 2) return pairPres(pres);
-            const inputs = [...container.querySelectorAll('.input pre, .sample-input pre, pre.input, .input-content')];
-            const outputs = [...container.querySelectorAll('.output pre, .sample-output pre, pre.output, .output-content')];
-            if (inputs.length && outputs.length) {
-                return Array.from({ length: Math.min(inputs.length, outputs.length) }, (_, i) => ({
-                    input: textOf(inputs[i]), output: textOf(outputs[i])
-                }));
-            }
+        const pres = [...root.querySelectorAll('pre')].filter(pre => preText(pre));
+        if (pres.length < 2) return [];
+
+        // 1) Explicit input/output marked <pre> elements (each node used once).
+        const inputs = pres.filter(isInputPre);
+        const outputs = pres.filter(isOutputPre);
+        if (inputs.length && outputs.length) {
+            return Array.from({ length: Math.min(inputs.length, outputs.length) }, (_, i) => ({
+                input: preText(inputs[i]), output: preText(outputs[i])
+            }));
+        }
+
+        // 2) Individual sample blocks, each holding one input and one output.
+        const blockSelectors = ['.sample-test', '.sampleTest', '.problem-sample', '.sample'];
+        const blocks = unique(blockSelectors.flatMap(selector => [...root.querySelectorAll(selector)]));
+        const fromBlocks = [];
+        const used = new Set();
+        for (const block of blocks) {
+            const blockPres = [...block.querySelectorAll('pre')].filter(pre => preText(pre) && !used.has(pre));
+            if (blockPres.length < 2) continue;
+            const input = blockPres.find(isInputPre) || blockPres[0];
+            const output = blockPres.find(isOutputPre) || blockPres[blockPres.indexOf(input) + 1];
+            if (!output || output === input) continue;
+            fromBlocks.push({ input: preText(input), output: preText(output) });
+            blockPres.forEach(pre => used.add(pre));
+        }
+        if (fromBlocks.length) return fromBlocks;
+
+        // 3) Outermost sample container holding all input/output <pre> blocks.
+        const containers = unique(
+            ['.sample-tests', '.samples', '.problem-samples', '[class*="sample"]']
+                .flatMap(selector => [...root.querySelectorAll(selector)])
+        ).filter(container => container.querySelectorAll('pre').length >= 2);
+        const outermost = containers.filter(container =>
+            !containers.some(other => other !== container && container.contains(other)));
+        for (const container of outermost) {
+            const containerPres = [...container.querySelectorAll('pre')].filter(pre => preText(pre));
+            if (containerPres.length >= 2) return pairPres(containerPres);
         }
         return [];
     }
 
     function extractSamples(html = '') {
-        const doc = new DOMParser().parseFromString(html || '<html><body></body></html>', 'text/html');
-        const roots = [doc, getStatementRoot()];
+        const roots = [];
+        if (html) roots.push(new DOMParser().parseFromString(html, 'text/html'));
+        const liveRoot = getStatementRoot();
+        if (liveRoot) roots.push(liveRoot);
         for (const root of roots) {
             let samples = [];
             if (SITE === 'codeforces') samples = extractCodeforces(root);
@@ -359,7 +434,7 @@
         let result = null;
         if (SITE === 'hydro') result = findProblemData(await getHydroData());
         const config = parseConfig(result?.pdoc?.config);
-        const html = SITE === 'hydro' ? getHydroStatement(result) : getStatementRoot().innerHTML;
+        const html = SITE === 'hydro' ? getHydroStatement(result) : '';
         const tests = extractSamples(html);
 
         if (!tests.length) {
