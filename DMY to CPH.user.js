@@ -4,7 +4,7 @@
 // @author       HuoTian
 // @copyright    Copyright (c) 2026 HuoTian
 // @namespace    https://hydro-cph.local
-// @version      6.0.5
+// @version      6.0.6
 // @description  一键抓取 HydroOJ、Codeforces、AtCoder、洛谷题目并导入 VS Code / Sublime Text 的 CPH-NG
 // @match        *://*/p/*
 // @match        https://codeforces.com/problemset/problem/*
@@ -515,6 +515,16 @@
         try { localStorage.setItem(COLLAPSE_KEY, value ? '1' : '0'); } catch { /* ignore */ }
     }
 
+    const THEME_KEY = 'hydro-cph-panel-theme';
+
+    function getTheme() {
+        try { return localStorage.getItem(THEME_KEY) === 'clear' ? 'clear' : 'glass'; } catch { return 'glass'; }
+    }
+
+    function setTheme(value) {
+        try { localStorage.setItem(THEME_KEY, value); } catch { /* ignore */ }
+    }
+
     function createUI() {
         if (document.querySelector('#hydro-cph-panel')) return;
         const panel = document.createElement('div');
@@ -523,7 +533,10 @@
             <div class="hydro-cph-body">
                 <div class="hydro-cph-header">
                     <span class="hydro-cph-title">${SITE.toUpperCase()} → CPH-NG</span>
-                    <button id="hydro-cph-collapse" class="hydro-cph-handle" title="收起到侧边">收起 ›</button>
+                    <div class="hydro-cph-actions">
+                        <button id="hydro-cph-theme" class="hydro-cph-handle" title="切换面板风格">◇ 透明</button>
+                        <button id="hydro-cph-collapse" class="hydro-cph-handle" title="收起到侧边">收起 ›</button>
+                    </div>
                 </div>
                 <div class="hydro-cph-grid">
                     <button id="hydro-cph-vscode">导入 VS Code</button>
@@ -537,40 +550,71 @@
         const style = document.createElement('style');
         style.textContent = `
             #hydro-cph-panel{position:fixed;z-index:2147483647;right:18px;bottom:18px;width:300px;padding:14px;box-sizing:border-box;
-                font-family:"Segoe UI","PingFang SC",Arial,sans-serif;color:#7a2f52;
-                background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:22px;box-shadow:none;
+                font-family:"Segoe UI","PingFang SC",Arial,sans-serif;color:#1c5a7a;
+                background:linear-gradient(140deg,rgba(226,246,255,.66),rgba(244,252,255,.48) 45%,rgba(196,232,252,.62));
+                backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+                border:1px solid rgba(255,255,255,.80);border-radius:22px;
+                box-shadow:0 12px 34px rgba(84,158,204,.22),inset 0 1px 0 rgba(255,255,255,.9);
                 transition:right .22s ease,bottom .22s ease,width .22s ease,padding .22s ease,border-radius .22s ease}
             #hydro-cph-panel.collapsed{right:0;bottom:110px;width:34px;padding:0;border-right:0;border-radius:16px 0 0 16px}
             #hydro-cph-panel.collapsed .hydro-cph-body{display:none}
             #hydro-cph-panel:not(.collapsed) #hydro-cph-expand{display:none}
             .hydro-cph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-            .hydro-cph-title{font-size:15px;font-weight:700;color:#7a2f52;
-                text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.9)}
+            .hydro-cph-actions{display:flex;align-items:center;gap:5px}
+            .hydro-cph-title{font-size:15px;font-weight:700;color:#1c5a7a;
+                text-shadow:0 1px 2px rgba(255,255,255,.95)}
             .hydro-cph-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
             #hydro-cph-panel button{width:100%;padding:10px;border:0;border-radius:12px;cursor:pointer;font-weight:700;font-size:12px;
-                background:linear-gradient(135deg,#f783a8,#ec628d);color:#fff;box-shadow:0 3px 10px rgba(236,98,141,.28);
+                background:linear-gradient(135deg,#7fd4f5,#4aa8e0);color:#fff;
+                box-shadow:0 3px 12px rgba(74,168,224,.30),inset 0 1px 0 rgba(255,255,255,.45);
                 transition:transform .12s ease,filter .12s ease}
             #hydro-cph-panel button:hover{filter:brightness(1.06);transform:translateY(-1px)}
-            #hydro-cph-vscode{background:linear-gradient(135deg,#ff9a62,#f27045);box-shadow:0 3px 10px rgba(242,112,69,.28)}
-            #hydro-cph-sublime{background:linear-gradient(135deg,#62caa0,#35ae84);box-shadow:0 3px 10px rgba(53,174,132,.28)}
-            #hydro-cph-both{background:linear-gradient(135deg,#f783a8,#f59a68);box-shadow:0 3px 10px rgba(247,131,168,.28)}
+            #hydro-cph-vscode{background:linear-gradient(135deg,#89dcf0,#3fb6d4);box-shadow:0 3px 12px rgba(63,182,212,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+            #hydro-cph-sublime{background:linear-gradient(135deg,#93e3d2,#4ec6b2);box-shadow:0 3px 12px rgba(78,198,178,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+            #hydro-cph-both{background:linear-gradient(135deg,#7ec8f2,#6f9ef2);box-shadow:0 3px 12px rgba(111,158,242,.30),inset 0 1px 0 rgba(255,255,255,.45)}
             #hydro-cph-log{height:150px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:9px;
-                background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:13px;
-                color:#2c6a4f;font-size:11px;text-shadow:0 1px 2px rgba(255,255,255,.85)}
-            .hydro-cph-footer{margin-top:7px;text-align:right;font-size:10px;color:#7a2f52;
-                text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.9)}
+                background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.82);border-radius:13px;
+                color:#1b5f7d;font-size:11px;text-shadow:0 1px 2px rgba(255,255,255,.9)}
+            .hydro-cph-footer{margin-top:7px;text-align:right;font-size:10px;color:#377295;
+                text-shadow:0 1px 2px rgba(255,255,255,.9)}
             #hydro-cph-panel .hydro-cph-handle{width:auto;padding:5px 11px;border-radius:999px;font-size:11px;
-                background:rgba(255,255,255,.5);color:#7a2f52;box-shadow:none}
+                background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);color:#1c5a7a;
+                box-shadow:0 1px 5px rgba(84,158,204,.12);white-space:nowrap}
             #hydro-cph-panel #hydro-cph-expand{width:34px;height:108px;padding:14px 0;border-radius:16px 0 0 16px;
-                writing-mode:vertical-rl;letter-spacing:3px;background:linear-gradient(160deg,#f783a8,#f59a68);
-                box-shadow:0 3px 10px rgba(247,131,168,.28);color:#fff}
-            #hydro-cph-panel #hydro-cph-expand:hover{filter:brightness(1.06)}`;
+                writing-mode:vertical-rl;letter-spacing:3px;background:linear-gradient(160deg,#8adcf5,#5cb2e8);
+                box-shadow:0 5px 18px rgba(92,178,232,.30),inset 0 1px 0 rgba(255,255,255,.5);color:#fff;border-left:1px solid rgba(255,255,255,.8)}
+            #hydro-cph-panel #hydro-cph-expand:hover{filter:brightness(1.06)}
+            /* 纯透明果味主题（可由标题栏按钮切换） */
+            #hydro-cph-panel[data-theme="clear"]{color:#7a2f52;background:transparent;
+                backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.35);
+                box-shadow:none}
+            #hydro-cph-panel[data-theme="clear"] .hydro-cph-title{color:#7a2f52;text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.9)}
+            #hydro-cph-panel[data-theme="clear"] button{background:linear-gradient(135deg,#f783a8,#ec628d);
+                box-shadow:0 3px 10px rgba(236,98,141,.28)}
+            #hydro-cph-panel[data-theme="clear"] #hydro-cph-vscode{background:linear-gradient(135deg,#ff9a62,#f27045);box-shadow:0 3px 10px rgba(242,112,69,.28)}
+            #hydro-cph-panel[data-theme="clear"] #hydro-cph-sublime{background:linear-gradient(135deg,#62caa0,#35ae84);box-shadow:0 3px 10px rgba(53,174,132,.28)}
+            #hydro-cph-panel[data-theme="clear"] #hydro-cph-both{background:linear-gradient(135deg,#f783a8,#f59a68);box-shadow:0 3px 10px rgba(247,131,168,.28)}
+            #hydro-cph-panel[data-theme="clear"] #hydro-cph-log{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45);
+                color:#2c6a4f;text-shadow:0 1px 2px rgba(255,255,255,.85)}
+            #hydro-cph-panel[data-theme="clear"] .hydro-cph-footer{color:#7a2f52;text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.9)}
+            #hydro-cph-panel[data-theme="clear"] .hydro-cph-handle{background:rgba(255,255,255,.5);color:#7a2f52;border-color:transparent;box-shadow:none}
+            #hydro-cph-panel[data-theme="clear"] #hydro-cph-expand{background:linear-gradient(160deg,#f783a8,#f59a68);
+                box-shadow:0 3px 10px rgba(247,131,168,.28);color:#fff;border-left:0}`;
         document.head.appendChild(style);
         document.body.appendChild(panel);
         const toggle = collapsed => {
             panel.classList.toggle('collapsed', collapsed);
             setCollapsed(collapsed);
         };
+        const themeBtn = panel.querySelector('#hydro-cph-theme');
+        const applyTheme = theme => {
+            panel.dataset.theme = theme;
+            themeBtn.textContent = theme === 'glass' ? '◇ 透明' : '❄ 玻璃';
+            themeBtn.title = theme === 'glass' ? '切换为纯透明面板' : '切换为冰透玻璃面板';
+            setTheme(theme);
+        };
+        themeBtn.addEventListener('click', () => applyTheme(panel.dataset.theme === 'glass' ? 'clear' : 'glass'));
+        applyTheme(getTheme());
         panel.querySelector('#hydro-cph-collapse').addEventListener('click', () => toggle(true));
         panel.querySelector('#hydro-cph-expand').addEventListener('click', () => toggle(false));
         panel.querySelector('#hydro-cph-vscode').addEventListener('click', () => importCurrent('vscode'));
