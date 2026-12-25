@@ -509,18 +509,15 @@
         const style = document.createElement('style');
         style.textContent = `
             #hydro-cph-panel{position:fixed;z-index:2147483647;right:18px;bottom:18px;width:300px;padding:14px;box-sizing:border-box;
-                font-family:"Segoe UI","PingFang SC",Arial,sans-serif;color:#6b2d4a;
-                background:linear-gradient(135deg,rgba(255,214,228,.72),rgba(255,240,204,.68) 48%,rgba(206,242,226,.72));
-                backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
-                border:1px solid rgba(255,255,255,.72);border-radius:22px;
-                box-shadow:0 10px 30px rgba(214,116,148,.24),0 2px 10px rgba(0,0,0,.08);
+                font-family:"Segoe UI","PingFang SC",Arial,sans-serif;color:#7a2f52;
+                background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:22px;box-shadow:none;
                 transition:right .22s ease,bottom .22s ease,width .22s ease,padding .22s ease,border-radius .22s ease}
-            #hydro-cph-panel.collapsed{right:0;bottom:110px;width:34px;padding:0;border-right:0;border-radius:16px 0 0 16px;
-                background:linear-gradient(160deg,rgba(255,190,210,.82),rgba(255,228,170,.8) 50%,rgba(180,235,210,.82))}
+            #hydro-cph-panel.collapsed{right:0;bottom:110px;width:34px;padding:0;border-right:0;border-radius:16px 0 0 16px}
             #hydro-cph-panel.collapsed .hydro-cph-body{display:none}
             #hydro-cph-panel:not(.collapsed) #hydro-cph-expand{display:none}
             .hydro-cph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-            .hydro-cph-title{font-size:15px;font-weight:700;color:#7a2f52;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+            .hydro-cph-title{font-size:15px;font-weight:700;color:#7a2f52;
+                text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.9)}
             .hydro-cph-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
             #hydro-cph-panel button{width:100%;padding:10px;border:0;border-radius:12px;cursor:pointer;font-weight:700;font-size:12px;
                 background:linear-gradient(135deg,#f783a8,#ec628d);color:#fff;box-shadow:0 3px 10px rgba(236,98,141,.28);
@@ -530,13 +527,16 @@
             #hydro-cph-sublime{background:linear-gradient(135deg,#62caa0,#35ae84);box-shadow:0 3px 10px rgba(53,174,132,.28)}
             #hydro-cph-both{background:linear-gradient(135deg,#f783a8,#f59a68);box-shadow:0 3px 10px rgba(247,131,168,.28)}
             #hydro-cph-log{height:150px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:9px;
-                background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);border-radius:13px;color:#2c6a4f;font-size:11px}
-            .hydro-cph-footer{margin-top:7px;text-align:right;font-size:10px;color:rgba(122,47,82,.65)}
+                background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:13px;
+                color:#2c6a4f;font-size:11px;text-shadow:0 1px 2px rgba(255,255,255,.85)}
+            .hydro-cph-footer{margin-top:7px;text-align:right;font-size:10px;color:#7a2f52;
+                text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.9)}
             #hydro-cph-panel .hydro-cph-handle{width:auto;padding:5px 11px;border-radius:999px;font-size:11px;
-                background:rgba(255,255,255,.58);color:#7a2f52;box-shadow:none}
+                background:rgba(255,255,255,.5);color:#7a2f52;box-shadow:none}
             #hydro-cph-panel #hydro-cph-expand{width:34px;height:108px;padding:14px 0;border-radius:16px 0 0 16px;
-                writing-mode:vertical-rl;letter-spacing:3px;background:transparent;box-shadow:none;color:#7a2f52}
-            #hydro-cph-panel #hydro-cph-expand:hover{background:rgba(255,255,255,.28)}`;
+                writing-mode:vertical-rl;letter-spacing:3px;background:linear-gradient(160deg,#f783a8,#f59a68);
+                box-shadow:0 3px 10px rgba(247,131,168,.28);color:#fff}
+            #hydro-cph-panel #hydro-cph-expand:hover{filter:brightness(1.06)}`;
         document.head.appendChild(style);
         document.body.appendChild(panel);
         const toggle = collapsed => {
