@@ -4,7 +4,7 @@
 // @author       HuoTian
 // @copyright    Copyright (c) 2026 HuoTian
 // @namespace    https://hydro-cph.local
-// @version      6.0.4
+// @version      6.0.5
 // @description  一键抓取 HydroOJ、Codeforces、AtCoder、洛谷题目并导入 VS Code / Sublime Text 的 CPH-NG
 // @match        *://*/p/*
 // @match        https://codeforces.com/problemset/problem/*
@@ -120,6 +120,25 @@
             if (!response.ok || !(response.headers.get('content-type') || '').includes('application/json')) return null;
             return await response.json();
         } catch { return null; }
+    }
+
+    function getLuoguData() {
+        // Luogu embeds all samples, title and limits in this JSON script.
+        const script = document.querySelector('script#lentille-context[type="application/json"]');
+        if (!script) return null;
+        try {
+            const ctx = JSON.parse(script.textContent || '');
+            return ctx?.data?.problem || null;
+        } catch { return null; }
+    }
+
+    function getLuoguSamples(problem) {
+        const samples = problem?.samples;
+        if (!Array.isArray(samples)) return [];
+        return samples
+            .filter(item => Array.isArray(item) && item.length >= 2)
+            .map(item => ({ input: cleanText(item[0]), output: cleanText(item[1]) }))
+            .filter(item => item.input || item.output);
     }
 
     function getHydroStatement(result) {
@@ -267,9 +286,10 @@
         const usedPres = new Set();
         let pendingInput = null;
         for (const heading of headings) {
-            const label = textOf(heading).replace(/[\s:：#0-9]/g, '').toLowerCase();
-            const isInput = /^(样例输入|输入样例|输入数据|sampleinput|input)$/.test(label);
-            const isOutput = /^(样例输出|输出样例|输出数据|sampleoutput|output)$/.test(label);
+            const label = textOf(heading).replace(/复制|copy/gi, '')
+                .replace(/[\s:：#0-9]/g, '').toLowerCase();
+            const isInput = /^(样例输入|输入样例|输入数据|输入|sampleinput|input)$/.test(label);
+            const isOutput = /^(样例输出|输出样例|输出数据|输出|sampleoutput|output)$/.test(label);
             if (!isInput && !isOutput) continue;
             let block = heading.nextElementSibling;
             let pre = block?.matches('pre') ? block : block?.querySelector('pre');
@@ -348,11 +368,12 @@
         return [];
     }
 
-    function getTitle(result) {
+    function getTitle(result, luogu = null) {
         if (SITE === 'hydro') {
             const title = result?.pdoc?.title || document.querySelector('h1')?.textContent || document.title;
             return cleanText(title).replace(/^#?\s*[^.。\s]+\s*[.。]\s*/, '');
         }
+        if (SITE === 'luogu' && luogu?.name) return cleanText(luogu.name);
         const selectors = SITE === 'codeforces'
             ? ['.problem-statement .title', '.title']
             : SITE === 'atcoder'
@@ -365,7 +386,7 @@
         return document.title.replace(/\s*[-|｜].*$/, '').trim();
     }
 
-    function getLimits(config = {}) {
+    function getLimits(config = {}, luogu = null) {
         let timeLimit = Number(config.timeMax) || 1000;
         let memoryLimit = Number(config.memoryMax) || 512;
         const text = document.body.innerText || '';
@@ -380,6 +401,11 @@
             if (match) timeLimit = Number(match[1] || match[2]) * 1000;
             match = text.match(/メモリ制限\s*[:：]?\s*(\d+)\s*MB|Memory Limit\s*[:：]?\s*(\d+)\s*MB/i);
             if (match) memoryLimit = Number(match[1] || match[2]);
+        } else if (SITE === 'luogu' && luogu?.limits) {
+            const t = Array.isArray(luogu.limits.time) ? luogu.limits.time[0] : luogu.limits.time;
+            const m = Array.isArray(luogu.limits.memory) ? luogu.limits.memory[0] : luogu.limits.memory;
+            if (Number(t)) timeLimit = Number(t);
+            if (Number(m)) memoryLimit = Math.round(Number(m) / 1024);
         } else {
             match = text.match(/(\d+(?:\.\d+)?)\s*(?:ms|毫秒)/i);
             if (match) timeLimit = Number(match[1]);
@@ -433,9 +459,11 @@
 
         let result = null;
         if (SITE === 'hydro') result = findProblemData(await getHydroData());
+        const luogu = SITE === 'luogu' ? getLuoguData() : null;
         const config = parseConfig(result?.pdoc?.config);
         const html = SITE === 'hydro' ? getHydroStatement(result) : '';
-        const tests = extractSamples(html);
+        const luoguTests = SITE === 'luogu' ? getLuoguSamples(luogu) : [];
+        const tests = luoguTests.length ? luoguTests : extractSamples(html);
 
         if (!tests.length) {
             log('失败：没有提取到样例，取消发送。题面中检测到 ' + getStatementRoot().querySelectorAll('pre').length + ' 个 pre。');
@@ -443,9 +471,9 @@
             return;
         }
 
-        const limits = getLimits(config);
+        const limits = getLimits(config, luogu);
         const problem = {
-            name: getTitle(result),
+            name: getTitle(result, luogu),
             group: location.hostname,
             url: location.href,
             interactive: false,
