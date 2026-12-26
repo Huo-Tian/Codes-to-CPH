@@ -4,14 +4,23 @@
 
 目前已支持：**DMY newoj / HydroOJ、周赛平台、Codeforces、AtCoder、洛谷**。
 
+## Sublime 移植版与许可证
+
+Sublime 版名为 **Codes to CPH for Sublime Text**——**非官方移植，基于 [langningchen 的 CPH-NG](https://github.com/langningchen/cph-ng)（AGPL-3.0-only）0.7.13 修改**，原作者 Langning Chen。本项目不是 CPH-NG 官方发布的 Sublime 版本；与上游一样保留原作者署名，介绍中提到 CPH-NG 仅用于说明来源。
+
+- **Sublime 移植部分**（`sublime/` 源码与 `Codes-to-CPH-Sublime.sublime-package`）：**AGPL-3.0-only**，完整文本见 [`LICENSE`](LICENSE)。
+- **油猴脚本**（`DMY to CPH.user.js`）：独立原创、未使用 CPH-NG 代码，单独以 **Apache-2.0** 发布，见 [`LICENSE-USERSCRIPT`](LICENSE-USERSCRIPT)。
+
 ## 安装使用
 
 1. 安装篡改猴（Tampermonkey），导入本仓库的 [`DMY to CPH.user.js`](https://github.com/Huo-Tian/Codes-to-CPH/releases/latest)（其他如暴力猴、Greasemonkey 未测试，欢迎在 Issues 反馈结果）。
 2. 打开支持站点的题目页，右下角出现面板后点击「导入 VS Code」「导入 Sublime」或「同时导入两个编辑器」。
 
-### Sublime Text
+### Sublime Text（Codes to CPH for Sublime Text）
 
-下载 `CPH-NG.sublime-package`，放到 `C:\Users\<用户名>\AppData\Roaming\Sublime Text\Installed Packages`，重启即可使用。
+下载 `Codes-to-CPH-Sublime.sublime-package`，放到 `C:\Users\<用户名>\AppData\Roaming\Sublime Text\Installed Packages`，重启即可使用；也可以把 `sublime/` 文件夹复制到 `Packages` 目录。命令面板与菜单使用 `Codes to CPH` 前缀，设置文件为 `Codes-to-CPH-Sublime.sublime-settings`。
+
+从旧版 `CPH-NG.sublime-package` 升级时，请先删除旧包，并按需迁移原有设置。
 
 ### VS Code
 
@@ -33,6 +42,6 @@
 - 6.0.6：新增冰透玻璃风格面板，支持一键切换纯透明主题
 - 6.0.5：修复洛谷只读取一组样例（读取内嵌 JSON 中的全部样例），修正题名与限制
 - 6.0.3：修复 Codeforces 样例换行丢失与非 AtCoder 站点样例重复读入
-- `CPH-NG.sublime-package` 接收端无需改动，按 `tests` 数组 1:1 写入
+- `Codes-to-CPH-Sublime.sublime-package` 接收端无需改动，按 `tests` 数组 1:1 写入
 
 遇到问题请提 [Issue](https://github.com/Huo-Tian/Codes-to-CPH/issues)。

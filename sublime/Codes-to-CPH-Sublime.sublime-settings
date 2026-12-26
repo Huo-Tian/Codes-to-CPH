@@ -1,0 +1,22 @@
+{
+    "cpp_compiler": "g++",
+    "cpp_compiler_args": "-O2 -std=c++17 -Wall",
+    "c_compiler": "gcc",
+    "c_compiler_args": "-O2 -std=c11 -Wall",
+    "rust_compiler": "rustc",
+    "rust_compiler_args": "-O",
+    "java_compiler": "javac",
+    "java_interpreter": "java",
+    "python_interpreter": "python",
+    "javascript_interpreter": "node",
+    "compilation_timeout_ms": 10000,
+    "time_limit_ms": 2000,
+    "output_limit_multiplier": 8,
+    "run_on_save": false,
+    "competitive_companion_enabled": true,
+    "competitive_companion_host": "127.0.0.1",
+    "competitive_companion_port": 27121,
+    "competitive_companion_import_mode": "auto_create",
+    "competitive_companion_source_extension": "cpp",
+    "competitive_companion_source_template": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    return 0;\n}\n"
+}

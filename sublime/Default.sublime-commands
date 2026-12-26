@@ -1,0 +1,11 @@
+[
+  {"caption": "Codes to CPH: 创建/重置当前题目", "command": "codes_to_cph_create_problem"},
+  {"caption": "Codes to CPH: 添加测试样例", "command": "codes_to_cph_add_testcase"},
+  {"caption": "Codes to CPH: 从文件夹导入测试样例", "command": "codes_to_cph_load_testcases_from_folder"},
+  {"caption": "Codes to CPH: 导入待接收的 Competitive Companion 题目", "command": "codes_to_cph_import_pending_companion_problem"},
+  {"caption": "Codes to CPH: 启动 Competitive Companion 接收服务", "command": "codes_to_cph_start_competitive_companion"},
+  {"caption": "Codes to CPH: 显示状态/诊断", "command": "codes_to_cph_diagnostics"},
+  {"caption": "Codes to CPH: 运行所有测试样例", "command": "codes_to_cph_run_all_testcases"},
+  {"caption": "Codes to CPH: 停止测试", "command": "codes_to_cph_stop_testcases"},
+  {"caption": "Codes to CPH: 打开当前题目数据", "command": "codes_to_cph_open_problem_data"}
+]

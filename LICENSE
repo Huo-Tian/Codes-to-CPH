@@ -659,3 +659,17 @@ specific requirements.
 if any, to sign a "copyright disclaimer" for the program, if necessary.
 For more information on this, and how to apply and follow the GNU AGPL, see
 <https://www.gnu.org/licenses/>.
+
+----------------------------------------------------------------------
+本项目适用声明（不属于 GNU AGPL-3.0 正文）：
+
+  Sublime 移植部分「Codes to CPH for Sublime Text」（含 sublime/ 源码与
+Codes-to-CPH-Sublime.sublime-package）以 AGPL-3.0-only 发布。
+
+  该移植基于 langningchen/cph-ng 0.7.13 修改：
+    https://github.com/langningchen/cph-ng
+  原作者：Langning Chen，原项目以 AGPL-3.0-only 发布，保留其署名与版权声明。
+  修改者：HuoTian，修改日期：2026-12-26。
+
+  独立的油猴脚本 DMY to CPH.user.js 未使用 CPH-NG 代码，单独以 Apache-2.0
+发布，完整文本见本仓库 LICENSE-USERSCRIPT。

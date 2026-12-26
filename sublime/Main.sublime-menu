@@ -1,0 +1,46 @@
+[
+    {
+        "caption": "Preferences",
+        "mnemonic": "n",
+        "children": [
+            {
+                "caption": "Package Settings",
+                "mnemonic": "P",
+                "children": [
+                    {
+                        "caption": "Codes to CPH",
+                        "children": [
+                            {
+                                "caption": "Settings",
+                                "command": "edit_settings",
+                                "args": {
+                                    "base_file": "${packages}/Codes-to-CPH-Sublime/Codes-to-CPH-Sublime.sublime-settings",
+                                    "default": "{\n    $0\n}\n"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "caption": "Tools",
+        "children": [
+            {
+                "caption": "Codes to CPH",
+                "children": [
+                    { "caption": "创建/重置当前题目", "command": "codes_to_cph_create_problem" },
+                    { "caption": "添加测试样例", "command": "codes_to_cph_add_testcase" },
+                    { "caption": "从文件夹导入测试样例", "command": "codes_to_cph_load_testcases_from_folder" },
+                    { "caption": "导入待接收的 Competitive Companion 题目", "command": "codes_to_cph_import_pending_companion_problem" },
+                    { "caption": "运行所有测试样例", "command": "codes_to_cph_run_all_testcases" },
+                    { "caption": "停止测试", "command": "codes_to_cph_stop_testcases" },
+                    { "caption": "打开当前题目数据", "command": "codes_to_cph_open_problem_data" },
+                    { "caption": "启动 Competitive Companion 接收服务", "command": "codes_to_cph_start_competitive_companion" },
+                    { "caption": "显示状态/诊断", "command": "codes_to_cph_diagnostics" }
+                ]
+            }
+        ]
+    }
+]

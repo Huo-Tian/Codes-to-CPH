@@ -1,0 +1,4 @@
+[
+  { "keys": ["ctrl+alt+b"], "command": "codes_to_cph_run_all_testcases" },
+  { "keys": ["ctrl+alt+t"], "command": "codes_to_cph_add_testcase" }
+]
