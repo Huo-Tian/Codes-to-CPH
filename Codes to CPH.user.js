@@ -1,10 +1,10 @@
 // ==UserScript==
-// @name         DMY To CPH
+// @name         Codes To CPH
 // @license      Apache License 2.0
 // @author       HuoTian
 // @copyright    Copyright (c) 2026 HuoTian
 // @namespace    https://hydro-cph.local
-// @version      6.0.6
+// @version      6.0.7a
 // @description  一键抓取 HydroOJ、Codeforces、AtCoder、洛谷题目并导入 VS Code / Sublime Text 的 CPH-NG
 // @match        *://*/p/*
 // @match        https://codeforces.com/problemset/problem/*
